@@ -18,6 +18,9 @@ class LocalAuthService implements AuthService {
   bool get supportsGoogleSignIn => false;
 
   @override
+  bool get supportsAppleSignIn => false;
+
+  @override
   bool get supportsEmailSignIn => false;
 
   @override
@@ -35,6 +38,9 @@ class LocalAuthService implements AuthService {
 
   @override
   Future<AppUser?> signInWithGoogle() async => null; // not configured yet
+
+  @override
+  Future<AppUser?> signInWithApple() async => null;
 
   @override
   Future<AppUser> signInWithEmail(String email, String password) =>
@@ -61,6 +67,9 @@ class LocalAuthService implements AuthService {
 
   @override
   Future<void> confirmPassword(String password) async {}
+
+  @override
+  Future<void> reauthenticateForAccountDeletion() async {}
 
   @override
   Future<void> signOut() async {

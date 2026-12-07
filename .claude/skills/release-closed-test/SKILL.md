@@ -101,6 +101,14 @@ Same lane by hand, from `android/` in a UTF-8 shell:
   extension upload limit is 10 MB), so fastlane is the only automated path.
 - `google-services.json` (Firebase app config) is not the Play key.
 
+## iOS TestFlight
+
+iOS uses `.claude/skills/release-closed-test/release-ios.sh` and the
+`ios/fastlane` `release` lane. It builds an IPA and uploads to TestFlight.
+`--dry-run` validates with altool and does not upload. One-time setup and
+the per-release command are in `docs/ios-release.md`. Run fastlane from
+`ios/`, never the repo root.
+
 ## Troubleshooting
 
 - `Google Api Error: Invalid request - The caller does not have permission`:

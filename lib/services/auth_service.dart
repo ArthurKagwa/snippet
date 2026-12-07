@@ -9,10 +9,16 @@ abstract class AuthService {
   AppUser? get currentUser;
   Stream<AppUser?> get authStateChanges;
   bool get supportsGoogleSignIn;
+
+  /// True on iOS, where Sign in with Apple is the equivalent of Google.
+  bool get supportsAppleSignIn;
   bool get supportsEmailSignIn;
 
   Future<AppUser> signInAnonymously();
   Future<AppUser?> signInWithGoogle();
+
+  /// Null when the person cancels the Apple sheet.
+  Future<AppUser?> signInWithApple();
   Future<AppUser> signInWithEmail(String email, String password);
   Future<AppUser> createAccountWithEmail(String email, String password);
   Future<void> sendPasswordReset(String email);
@@ -28,6 +34,12 @@ abstract class AuthService {
   /// Re-checks an email account's password before a sensitive action such
   /// as [deleteAccount]; throws [AuthException] when it is wrong.
   Future<void> confirmPassword(String password);
+
+  /// Refreshes the session before [deleteAccount]. Password accounts are
+  /// confirmed with [confirmPassword] first, so this does nothing for them.
+  /// Google and Apple accounts show that provider's prompt. Cancelling
+  /// throws [AuthException] and leaves the account in place.
+  Future<void> reauthenticateForAccountDeletion();
   Future<void> signOut();
 
   /// Permanently deletes the account (its data should be removed first).

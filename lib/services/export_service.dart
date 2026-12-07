@@ -4,6 +4,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
 import 'package:gal/gal.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
@@ -61,8 +62,21 @@ abstract class ExportService {
   /// Opens [saved]. False when no app can show it. Never throws.
   Future<bool> openSaved(SavedGalleryImage saved);
 
-  Future<void> share(Uint8List png, {required String name, String? text});
-  Future<void> shareText(String text);
+  Future<void> share(
+    Uint8List png, {
+    required String name,
+    String? text,
+    Rect? sharePositionOrigin,
+  });
+  Future<void> shareText(String text, {Rect? sharePositionOrigin});
+}
+
+/// Anchor for the iPad share popover. iPhone ignores a null origin.
+/// iPhone-only builds still need it when iPad runs the app scaled.
+Rect? shareAnchorOf(BuildContext context) {
+  final box = context.findRenderObject();
+  if (box is! RenderBox || !box.hasSize || box.size.isEmpty) return null;
+  return box.localToGlobal(Offset.zero) & box.size;
 }
 
 class DeviceExportService implements ExportService {
@@ -126,6 +140,7 @@ class DeviceExportService implements ExportService {
     Uint8List png, {
     required String name,
     String? text,
+    Rect? sharePositionOrigin,
   }) async {
     final dir = await getTemporaryDirectory();
     final file = File('${dir.path}/$name.png');
@@ -134,11 +149,13 @@ class DeviceExportService implements ExportService {
       ShareParams(
         files: [XFile(file.path, mimeType: 'image/png')],
         text: text,
+        sharePositionOrigin: sharePositionOrigin,
       ),
     );
   }
 
   @override
-  Future<void> shareText(String text) =>
-      SharePlus.instance.share(ShareParams(text: text));
+  Future<void> shareText(String text, {Rect? sharePositionOrigin}) => SharePlus
+      .instance
+      .share(ShareParams(text: text, sharePositionOrigin: sharePositionOrigin));
 }

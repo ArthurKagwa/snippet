@@ -16,6 +16,9 @@ class GoogleSignInStub extends Fake implements GoogleSignIn {
   }) async {}
 
   @override
+  Future<void> signOut() async {}
+
+  @override
   Future<GoogleSignInAccount> authenticate({
     List<String> scopeHint = const [],
   }) async {
