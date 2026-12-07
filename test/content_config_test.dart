@@ -114,9 +114,9 @@ void main() {
     );
     String text(String key) =>
         template['parameters'][key]['defaultValue']['value'] as String;
-    final calendar =
-        jsonDecode(text(FirebaseContentConfigService.verseCalendarKey))
-            as Map<String, dynamic>;
+    final calendar = jsonDecode(
+      text(FirebaseContentConfigService.verseCalendarKey),
+    ) as Map<String, dynamic>;
     final parsed = parseRemoteContent(
       verseCalendarJson: text(FirebaseContentConfigService.verseCalendarKey),
       fallbackVerse: text(FirebaseContentConfigService.fallbackVerseKey),
@@ -143,9 +143,9 @@ void main() {
             e.key: [for (final v in e.value.variants) v.id],
         },
         {
-          'psalter': ['lapis', 'night', 'vellum'],
-          'marquee': ['tomato', 'lime'],
-          'highlight': ['nocturne', 'blush', 'sage', 'butter'],
+          'psalter': ['lapis', 'night', 'vellum', 'holly', 'starlight'],
+          'marquee': ['tomato', 'lime', 'cranberry'],
+          'highlight': ['nocturne', 'blush', 'sage', 'butter', 'ivy'],
         },
       );
       expect(styles.order, ['marquee', 'highlight', 'psalter']);
