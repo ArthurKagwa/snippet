@@ -4,6 +4,8 @@ import 'dart:convert';
 import 'package:firebase_remote_config/firebase_remote_config.dart';
 import 'package:flutter/foundation.dart';
 
+import 'package:rc_contract/rc_contract.dart';
+
 import '../cards/card_style_overrides.dart';
 import 'android_update_policy.dart';
 import 'content_config_service.dart';
@@ -40,6 +42,9 @@ class FirebaseContentConfigService implements ContentConfigService {
   static const cardStylesKey = 'card_styles';
   static const inviteMessageKey = 'invite_message';
   static const shareCaptionKey = 'share_caption';
+  static const appThemeKey = 'app_theme';
+  static const appLogoKey = 'app_logo';
+  static const festiveKey = 'festive';
   static const minAndroidBuildKey = 'min_android_build';
   static const androidUpdateTitleKey = 'android_update_title';
   static const androidUpdateMessageKey = 'android_update_message';
@@ -71,6 +76,9 @@ class FirebaseContentConfigService implements ContentConfigService {
         cardStylesKey: '{}',
         inviteMessageKey: defaultInviteMessage,
         shareCaptionKey: defaultShareCaption,
+        appThemeKey: seasonalAppThemeJson,
+        appLogoKey: seasonalAppLogoJson,
+        festiveKey: seasonalFestiveJson,
         minAndroidBuildKey: '',
         androidUpdateTitleKey: '',
         androidUpdateMessageKey: '',
@@ -126,6 +134,9 @@ class FirebaseContentConfigService implements ContentConfigService {
       cardStylesJson: rc.getString(cardStylesKey),
       inviteMessage: rc.getString(inviteMessageKey),
       shareCaption: rc.getString(shareCaptionKey),
+      appThemeJson: rc.getString(appThemeKey),
+      appLogoJson: rc.getString(appLogoKey),
+      festiveJson: rc.getString(festiveKey),
       minAndroidBuild: rc.getString(minAndroidBuildKey),
       androidUpdateTitle: rc.getString(androidUpdateTitleKey),
       androidUpdateMessage: rc.getString(androidUpdateMessageKey),
@@ -144,6 +155,9 @@ ContentConfig parseRemoteContent({
   String cardStylesJson = '',
   String inviteMessage = '',
   String shareCaption = '',
+  String appThemeJson = '',
+  String appLogoJson = '',
+  String festiveJson = '',
   String minAndroidBuild = '',
   String androidUpdateTitle = '',
   String androidUpdateMessage = '',
@@ -174,6 +188,9 @@ ContentConfig parseRemoteContent({
     cardStyles: CardStyleOverrides.parse(cardStylesJson),
     inviteMessage: invite.isEmpty ? defaultInviteMessage : invite,
     shareCaption: caption.isEmpty ? defaultShareCaption : caption,
+    theme: parseTheme(appThemeJson),
+    logo: parseLogo(appLogoJson),
+    festive: parseFestive(festiveJson),
     androidUpdate: parseAndroidUpdatePolicy(
       minAndroidBuild: minAndroidBuild,
       title: androidUpdateTitle,

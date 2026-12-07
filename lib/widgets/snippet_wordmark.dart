@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../core/theme/snippet_colors.dart';
 import '../core/theme/snippet_fonts.dart';
+import '../features/chrome/app_logo_scope.dart';
 
 /// "snippet" in Syne ExtraBold with the lime full stop.
 class SnippetWordmark extends StatelessWidget {
@@ -11,6 +12,26 @@ class SnippetWordmark extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final logo = AppLogoScope.bytesOf(context);
+    if (logo != null) {
+      return Semantics(
+        header: true,
+        label: 'Snippet',
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            maxHeight: size * 1.15,
+            maxWidth: size * 6,
+          ),
+          child: Image.memory(
+            logo,
+            height: size * 1.15,
+            fit: BoxFit.contain,
+            filterQuality: FilterQuality.medium,
+            gaplessPlayback: true,
+          ),
+        ),
+      );
+    }
     final c = context.colors;
     return Semantics(
       header: true,

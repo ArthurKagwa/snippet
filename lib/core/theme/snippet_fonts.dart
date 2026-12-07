@@ -10,6 +10,8 @@ abstract final class SnippetFonts {
   static const String cormorant = 'CormorantGaramond';
   static const String mono = 'SpaceMono';
   static const String bricolage = 'BricolageGrotesque';
+  static const String caveat = 'Caveat';
+  static const String kalam = 'Kalam';
 
   static List<FontVariation> _wght(FontWeight w) => [
     FontVariation('wght', w.value.toDouble()),
@@ -91,6 +93,35 @@ abstract final class SnippetFonts {
     fontWeight: bold ? FontWeight.w700 : FontWeight.w400,
     color: color,
     letterSpacing: letterSpacing,
+  );
+
+  /// Caveat, the handwritten face used by Quill.
+  static TextStyle caveatText(
+    double size, {
+    FontWeight weight = FontWeight.w500,
+    Color? color,
+    double? height,
+  }) => TextStyle(
+    fontFamily: caveat,
+    fontSize: size,
+    fontWeight: weight,
+    fontVariations: _wght(weight),
+    color: color,
+    height: height,
+  );
+
+  /// Kalam, the pen face used by Jotter.
+  static TextStyle kalamText(
+    double size, {
+    FontWeight weight = FontWeight.w400,
+    Color? color,
+    double? height,
+  }) => TextStyle(
+    fontFamily: kalam,
+    fontSize: size,
+    fontWeight: weight,
+    color: color,
+    height: height,
   );
 
   /// Bricolage Grotesque; [condensed] maps to the 75% width axis.

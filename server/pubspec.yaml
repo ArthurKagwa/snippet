@@ -1,0 +1,15 @@
+name: snippet_rc_admin
+description: Cloud Run service that updates Snippet's Remote Config content.
+publish_to: none
+version: 0.1.0
+
+environment:
+  sdk: ^3.13.5
+
+dependencies:
+  rc_contract:
+    path: ../packages/rc_contract
+  shelf: ^1.4.2
+
+dev_dependencies:
+  test: ^1.25.0

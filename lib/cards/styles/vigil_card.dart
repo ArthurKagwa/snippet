@@ -5,6 +5,8 @@ import '../auto_fit_text.dart';
 import '../card_content.dart';
 import '../card_palette.dart';
 import '../card_shape.dart';
+import '../festive_ornament.dart';
+import '../festive_state.dart';
 import '../fleuron.dart';
 import '../verse_reference.dart';
 import '../verse_scale.dart';
@@ -31,6 +33,7 @@ class VigilCard extends StatelessWidget {
     // Gone once the verse needs the room. The fit lays this card out, so a
     // dropped fleuron is already in the measurement.
     final ornament = reading.span(20, 0);
+    final festive = FestiveState.kind('vigil');
     return ColoredBox(
       color: palette.background,
       child: Stack(
@@ -53,7 +56,13 @@ class VigilCard extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 if (ornament >= 10) ...[
-                  Fleuron(color: palette.accent, extent: ornament),
+                  festive == null
+                      ? Fleuron(color: palette.accent, extent: ornament)
+                      : FestiveOrnament(
+                          kind: festive,
+                          color: palette.accent,
+                          extent: ornament,
+                        ),
                   SizedBox(height: reading.gap),
                 ],
                 Flexible(

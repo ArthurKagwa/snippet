@@ -153,6 +153,8 @@ The app runs fully offline if Firebase is unavailable (local auth, cards kept on
   `android_update_title` and `android_update_message` (plain text on the required-update screen; empty means the built-in copy).
   The Update button tries Play's immediate in-app update, then opens this app's Play listing. It does not follow a link from Remote Config.
   Raise `min_android_build` only after that version code is completed on Play. Version code 13 and earlier ignore it.
+  `app_theme`, `app_logo`, and `festive` are read by builds after 1.0.7. `app_theme` and `festive` carry their own end date (7 January 2027, exclusive). The announcement, featured list, and seasonal colourways do not: clear those on that morning. `share_caption` stays `{reference_line}`.
+  The admin service in `server/` can update these content keys on Cloud Run. It will not change `min_android_build` or the update-screen copy.
   Edit them in the console, or `firebase deploy --only remoteconfig` (this replaces the console template).
   New values reach users on their next launch, which also reschedules the next 14 days of reminders from the calendar.
   Entries with a bad date or ref are skipped, so that day uses the fallback.

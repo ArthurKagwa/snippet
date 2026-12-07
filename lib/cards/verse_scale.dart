@@ -7,6 +7,7 @@ import 'card_content.dart';
 import 'card_measure.dart';
 import 'card_shape.dart';
 import 'card_style_spec.dart';
+import 'festive_state.dart';
 
 /// One style's type and spacing limits.
 ///
@@ -361,6 +362,36 @@ abstract final class VerseScales {
         letterSpacing: -s * 0.02,
       ),
     ),
+    'quill': StyleTypeScale(
+      maxSize: 26,
+      minSize: 12,
+      looseHeight: 1.24,
+      tightHeight: 1.15,
+      looseGap: 16,
+      tightGap: 2,
+      loosePad: 28,
+      tightPad: 8,
+      storyWidth: 248,
+      storyHeight: 380,
+      squareWidth: 252,
+      squareHeight: 176,
+      styleFor: (s, h) => SnippetFonts.caveatText(s, height: h),
+    ),
+    'jotter': StyleTypeScale(
+      maxSize: 24,
+      minSize: 12,
+      looseHeight: 1.28,
+      tightHeight: 1.15,
+      looseGap: 16,
+      tightGap: 2,
+      loosePad: 30,
+      tightPad: 8,
+      storyWidth: 246,
+      storyHeight: 380,
+      squareWidth: 250,
+      squareHeight: 176,
+      styleFor: (s, h) => SnippetFonts.kalamText(s, height: h),
+    ),
     'highlight': StyleTypeScale(
       maxSize: 24,
       minSize: 12,
@@ -418,9 +449,8 @@ abstract final class VerseScales {
     double? minLineHeight,
   }) {
     if (minFontSize == null && minLineHeight == null) return;
-    layoutLimits[id] = of(
-      id,
-    ).copyWith(minSize: minFontSize, tightHeight: minLineHeight);
+    layoutLimits[id] = of(id)
+        .copyWith(minSize: minFontSize, tightHeight: minLineHeight);
     _fitCache.clear();
   }
 
@@ -544,7 +574,7 @@ abstract final class VerseScales {
       '${scale.maxSize}|${scale.minSize}|${scale.looseHeight}|'
       '${scale.tightHeight}|${scale.looseGap}|${scale.tightGap}|'
       '${scale.loosePad}|${scale.tightPad}|${scale.looseSpacing}|'
-      '${scale.tightSpacing}';
+      '${scale.tightSpacing}|${FestiveState.epoch}';
 
   /// Shapes whose verse well can hold [content] in [style]. A size is left
   /// out when the text overruns that well at the floor. When nothing fits,

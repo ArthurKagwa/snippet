@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../../cards/apply_festive.dart';
 import '../../cards/card_catalog.dart';
 import '../../core/theme/snippet_colors.dart';
 import '../../data/app_settings.dart';
@@ -135,6 +136,7 @@ class _HomeScreenState extends State<HomeScreen> {
     final day = DateUtils.dateOnly(s.now());
     final books = await s.bible.books(id);
     final config = await s.contentConfig.load();
+    applyFestive(config.festive, s.now());
     CardCatalog.apply(config.cardStyles);
     final tapped = _tapped;
     final votd =

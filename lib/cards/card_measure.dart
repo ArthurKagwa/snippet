@@ -5,6 +5,7 @@ import '../core/app_theme.dart';
 import 'card_content.dart';
 import 'card_shape.dart';
 import 'card_style_spec.dart';
+import 'festive_state.dart';
 import 'quote_card.dart';
 
 /// Whether a verse actually fits one style at one export size.
@@ -18,6 +19,8 @@ abstract final class CardMeasure {
   static const epsilon = 0.5;
 
   static final _cache = <String, _Well>{};
+
+  static void clear() => _cache.clear();
 
   static bool offers({
     required CardStyleSpec style,
@@ -59,7 +62,7 @@ abstract final class CardMeasure {
         '${content.text}|${content.reference}|${content.translation}|'
         '${fontSize.toStringAsFixed(2)}|${lineHeight.toStringAsFixed(3)}|'
         '${gap.toStringAsFixed(2)}|${pad.toStringAsFixed(2)}|'
-        '${spacing.toStringAsFixed(3)}';
+        '${spacing.toStringAsFixed(3)}|${FestiveState.epoch}';
     final cached = _cache[key];
     if (cached != null) return cached.missing ? null : cached;
     final well = _layout(style: style, content: content, shape: shape);

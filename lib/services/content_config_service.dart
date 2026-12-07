@@ -1,3 +1,5 @@
+import 'package:rc_contract/rc_contract.dart';
+
 import '../cards/card_content.dart';
 import '../cards/card_style_overrides.dart';
 import '../data/bible_models.dart';
@@ -13,6 +15,9 @@ class ContentConfig {
     this.inviteMessage = defaultInviteMessage,
     this.shareCaption = defaultShareCaption,
     this.androidUpdate = AndroidUpdatePolicy.none,
+    this.theme = const ThemeAbsent(),
+    this.logo = const LogoAbsent(),
+    this.festive = const FestiveAbsent(),
   });
 
   /// Verse of the day by local date key (see [localDateKey]).
@@ -37,6 +42,15 @@ class ContentConfig {
   /// [AndroidUpdatePolicy.none] means this install is allowed.
   final AndroidUpdatePolicy androidUpdate;
 
+  /// Chrome colours. [ThemeAbsent] and [ThemeInvalid] leave the built-in theme.
+  final ThemeParse theme;
+
+  /// Optional home wordmark. [LogoAbsent] keeps the drawn mark.
+  final LogoParse logo;
+
+  /// Seasonal ornaments. [FestiveAbsent] draws none.
+  final FestiveParse festive;
+
   String captionFor(CardContent content) => shareCaption
       .replaceAll('{reference_line}', content.referenceLine)
       .replaceAll('{reference}', content.reference)
@@ -49,10 +63,7 @@ class ContentConfig {
 }
 
 /// `2026-10-21` for the phone's local calendar day of [day].
-String localDateKey(DateTime day) =>
-    '${day.year.toString().padLeft(4, '0')}-'
-    '${day.month.toString().padLeft(2, '0')}-'
-    '${day.day.toString().padLeft(2, '0')}';
+String localDateKey(DateTime day) => formatIsoDate(day);
 
 class FeaturedVerse {
   const FeaturedVerse(
@@ -67,19 +78,17 @@ class FeaturedVerse {
   final int startVerse;
   final int? endVerse;
 
-  static final _refPattern = RegExp(
-    r'^([0-9A-Z]{3})\s+(\d+):(\d+)(?:-(\d+))?$',
-  );
-
   /// Parses a reference like `PSA 46:10` or `LAM 3:22-23` (book ids as in
   /// the Bible assets). Returns null when it doesn't match.
   static FeaturedVerse? tryParse(String ref) {
-    final m = _refPattern.firstMatch(ref.trim().toUpperCase());
-    if (m == null) return null;
-    final start = int.parse(m[3]!);
-    final end = m[4] == null ? null : int.parse(m[4]!);
-    if (end != null && end < start) return null;
-    return FeaturedVerse(m[1]!, int.parse(m[2]!), start, end);
+    final parsed = VerseRef.tryParse(ref);
+    if (parsed == null) return null;
+    return FeaturedVerse(
+      parsed.bookId,
+      parsed.chapter,
+      parsed.startVerse,
+      parsed.endVerse,
+    );
   }
 
   /// The reference [tryParse] reads back.

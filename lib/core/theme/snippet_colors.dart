@@ -80,6 +80,47 @@ class SnippetColors extends ThemeExtension<SnippetColors> {
   final Color googleYellow;
   final Color googleRed;
 
+  /// Chrome from a validated Remote Config theme. Dialog paper and the
+  /// Google brand colours stay as shipped.
+  factory SnippetColors.fromRemote({
+    required Color primary,
+    required Color accent,
+    required Color background,
+    required Color surface,
+    required Color onPrimary,
+    required Color onAccent,
+    required Color onBackground,
+    required Color onSurface,
+  }) {
+    final builtin = cobaltSwipe;
+    Color mix(Color a, Color b, double t) => Color.lerp(a, b, t)!;
+    return SnippetColors(
+      cobalt: primary,
+      cobaltDeep: mix(primary, const Color(0xFF000000), 0.45),
+      black: background,
+      white: onBackground,
+      line: onPrimary.withValues(alpha: 0.28),
+      lineDark: mix(background, onBackground, 0.16),
+      mist: mix(onSurface, background, 0.28),
+      mistFaint: mix(onSurface, background, 0.5),
+      lime: accent,
+      stone: builtin.stone,
+      stone2: builtin.stone2,
+      ink: onAccent,
+      inkDim: mix(onAccent, const Color(0xFFFFFFFF), 0.42),
+      surfaceDark: surface,
+      archLine: mix(background, onBackground, 0.22),
+      track: onSurface.withValues(alpha: 0.3),
+      scrim: builtin.scrim,
+      shadow: builtin.shadow,
+      danger: builtin.danger,
+      googleBlue: builtin.googleBlue,
+      googleGreen: builtin.googleGreen,
+      googleYellow: builtin.googleYellow,
+      googleRed: builtin.googleRed,
+    );
+  }
+
   @override
   SnippetColors copyWith() => this;
 

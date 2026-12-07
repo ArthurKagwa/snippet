@@ -5,6 +5,8 @@ import '../auto_fit_text.dart';
 import '../card_content.dart';
 import '../card_palette.dart';
 import '../card_shape.dart';
+import '../festive_ornament.dart';
+import '../festive_state.dart';
 import '../verse_reference.dart';
 import '../verse_scale.dart';
 
@@ -26,6 +28,8 @@ class DawnCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final top = shape == CardShape.feed ? reading.pad * 0.7 : reading.pad;
+    final ornament = reading.span(16, 0);
+    final festive = FestiveState.kind('dawn');
     final bottom = reading.span(28, 16);
     final horizontal = reading.span(32, 20);
     return DecoratedBox(
@@ -43,6 +47,14 @@ class DawnCard extends StatelessWidget {
         padding: EdgeInsets.fromLTRB(horizontal, top, horizontal, bottom),
         child: Column(
           children: [
+            if (festive != null && ornament >= 10) ...[
+              FestiveOrnament(
+                kind: festive,
+                color: palette.accent,
+                extent: ornament,
+              ),
+              SizedBox(height: reading.gap * 0.4),
+            ],
             SizedBox(
               height: 34,
               child: OverflowBox(

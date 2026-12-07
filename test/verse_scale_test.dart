@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:snippet/cards/card_catalog.dart';
 import 'package:snippet/cards/card_content.dart';
 import 'package:snippet/cards/card_measure.dart';
+import 'package:snippet/cards/festive_state.dart';
 import 'package:snippet/cards/card_palette.dart';
 import 'package:snippet/cards/card_shape.dart';
 import 'package:snippet/cards/card_style_overrides.dart';
@@ -129,6 +130,8 @@ void main() {
     CardCatalog.apply(CardStyleOverrides.none);
     VerseScales.byId.remove('cramped');
     VerseScales.resetLayoutLimits();
+    FestiveState.reset();
+    CardMeasure.clear();
   });
 
   test('the length curve grows smoothly and still scales the type', () {
@@ -232,6 +235,8 @@ void main() {
       'cobalt-arch',
       'psalter',
       'highlight',
+      'quill',
+      'jotter',
     ];
     for (final id in body) {
       final scale = VerseScales.of(id);
@@ -335,7 +340,15 @@ void main() {
             shape.name,
         ];
         row[style.id] = names;
-        final previous = _before[label]![style.id]!;
+        final previous = _before[label]![style.id];
+        if (previous == null) {
+          expect(names, [
+            'feed',
+            'portrait',
+            'story',
+          ], reason: '$label ${style.id} should fit every export shape');
+          continue;
+        }
         expect(
           names,
           containsAll(previous),

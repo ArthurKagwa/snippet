@@ -1,7 +1,12 @@
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 
 import 'core/app_theme.dart';
 import 'data/app_settings.dart';
+import 'features/chrome/app_logo_scope.dart';
+import 'features/chrome/remote_chrome.dart';
+import 'services/logo_client.dart';
 import 'data/bible_repository.dart';
 import 'data/json_library_backend.dart';
 import 'data/json_store.dart';
@@ -29,6 +34,8 @@ class SnippetApp extends StatelessWidget {
     JsonStore? store,
     LibraryBackendFactory? libraryBackend,
     DateTime Function()? now,
+    LogoClient? logoClient,
+    Future<bool> Function(Uint8List bytes)? logoDecodes,
     bool? enforceAndroidUpdate,
     AndroidBuildReader? androidBuild,
     AndroidUpdateFlow? updateFlow,
@@ -42,6 +49,8 @@ class SnippetApp extends StatelessWidget {
          store: store ?? FileJsonStore(),
          libraryBackend: libraryBackend,
          now: now ?? DateTime.now,
+         logoClient: logoClient,
+         logoDecodes: logoDecodes,
          enforceAndroidUpdate: enforceAndroidUpdate,
          androidBuild: androidBuild ?? const PlatformAndroidBuild(),
          updateFlow: updateFlow ?? const PlatformAndroidUpdate(),
@@ -56,9 +65,11 @@ class SnippetApp extends StatelessWidget {
     required this.contentConfig,
     required this.export,
     required this.reminders,
-    required JsonStore store,
+    required this.store,
     LibraryBackendFactory? libraryBackend,
     required this.now,
+    required this.logoClient,
+    required this.logoDecodes,
     required this.enforceAndroidUpdate,
     required this.androidBuild,
     required this.updateFlow,
@@ -78,7 +89,10 @@ class SnippetApp extends StatelessWidget {
   final VerseReminderService reminders;
   final LibraryRepository library;
   final AppSettings settings;
+  final JsonStore store;
   final DateTime Function() now;
+  final LogoClient? logoClient;
+  final Future<bool> Function(Uint8List bytes)? logoDecodes;
   final bool? enforceAndroidUpdate;
   final AndroidBuildReader androidBuild;
   final AndroidUpdateFlow updateFlow;
@@ -95,16 +109,27 @@ class SnippetApp extends StatelessWidget {
       library: library,
       settings: settings,
       now: now,
-      child: MaterialApp(
-        title: AppTheme.appName,
-        debugShowCheckedModeBanner: false,
-        theme: AppTheme.cobaltSwipe(),
-        home: RequiredUpdateGate(
-          enforce: enforceAndroidUpdate,
-          androidBuild: androidBuild,
-          updateFlow: updateFlow,
-          playListing: playListing,
-          child: const AppShell(),
+      child: RemoteChromeHost(
+        contentConfig: contentConfig,
+        store: store,
+        now: now,
+        logos: logoClient,
+        decodes: logoDecodes,
+        builder: (context, chrome) => MaterialApp(
+          title: AppTheme.appName,
+          debugShowCheckedModeBanner: false,
+          theme: chrome.theme,
+          builder: (context, child) => AppLogoScope(
+            bytes: chrome.logo,
+            child: child ?? const SizedBox.shrink(),
+          ),
+          home: RequiredUpdateGate(
+            enforce: enforceAndroidUpdate,
+            androidBuild: androidBuild,
+            updateFlow: updateFlow,
+            playListing: playListing,
+            child: const AppShell(),
+          ),
         ),
       ),
     );
