@@ -32,7 +32,15 @@ void main() {
         '{"order": ["dawn", "nope", "swiss"], "hidden": ["vigil"]}',
       ),
     );
-    expect(ids(), ['dawn', 'swiss', 'riso', 'night-watch', 'cobalt-arch']);
+    expect(ids(), [
+      'dawn',
+      'swiss',
+      'riso',
+      'night-watch',
+      'cobalt-arch',
+      'quill',
+      'jotter',
+    ]);
     expect(CardCatalog.byId('vigil').id, 'vigil');
     expect(CardCatalog.indexOf('vigil'), 0);
   });
@@ -99,6 +107,8 @@ void main() {
       'swiss': ['cobalt', 'green', 'orange', 'inverted', 'red'],
       'night-watch': ['midnight', 'ember', 'forest', 'plum', 'slate'],
       'cobalt-arch': ['lime', 'ink', 'pink', 'cobalt'],
+      'quill': ['inkwell', 'spruce', 'berry', 'paper'],
+      'jotter': ['kraft', 'midnight', 'pine'],
     });
   });
 

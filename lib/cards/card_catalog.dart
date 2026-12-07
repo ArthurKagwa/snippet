@@ -2,10 +2,13 @@ import 'card_style_overrides.dart';
 import 'card_style_spec.dart';
 import 'verse_scale.dart';
 import 'palettes/graphic_palettes.dart';
+import 'palettes/script_palettes.dart';
 import 'palettes/serif_palettes.dart';
 import 'styles/cobalt_arch_card.dart';
 import 'styles/dawn_card.dart';
+import 'styles/jotter_card.dart';
 import 'styles/night_watch_card.dart';
+import 'styles/quill_card.dart';
 import 'styles/riso_card.dart';
 import 'styles/swiss_card.dart';
 import 'styles/vigil_card.dart';
@@ -101,6 +104,30 @@ abstract final class CardCatalog {
         palette: p,
         shape: s,
         reading: VerseScales.forShape(CardCatalog.byId('cobalt-arch'), c, s),
+      ),
+    ),
+    CardStyleSpec(
+      id: 'quill',
+      name: 'Quill',
+      tags: {StyleTag.soft, StyleTag.classic},
+      variants: ScriptPalettes.quill,
+      builder: (c, p, s) => QuillCard(
+        content: c,
+        palette: p,
+        shape: s,
+        reading: VerseScales.forShape(CardCatalog.byId('quill'), c, s),
+      ),
+    ),
+    CardStyleSpec(
+      id: 'jotter',
+      name: 'Jotter',
+      tags: {StyleTag.soft},
+      variants: ScriptPalettes.jotter,
+      builder: (c, p, s) => JotterCard(
+        content: c,
+        palette: p,
+        shape: s,
+        reading: VerseScales.forShape(CardCatalog.byId('jotter'), c, s),
       ),
     ),
   ];

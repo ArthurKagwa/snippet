@@ -22,6 +22,8 @@ Future<void> testExecutable(Future<void> Function() testMain) async {
       'assets/fonts/SpaceMono-Bold.ttf',
     ],
     'BricolageGrotesque': ['assets/fonts/BricolageGrotesque-Variable.ttf'],
+    'Caveat': ['assets/fonts/Caveat-Variable.ttf'],
+    'Kalam': ['assets/fonts/Kalam-Regular.ttf', 'assets/fonts/Kalam-Bold.ttf'],
   };
   for (final entry in fonts.entries) {
     final loader = FontLoader(entry.key);
