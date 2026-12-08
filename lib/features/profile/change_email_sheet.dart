@@ -77,7 +77,11 @@ class _ChangeEmailSheetState extends State<ChangeEmailSheet> {
           Text(
             'We’ll send a link to your new address. Your email changes only '
             'after you open that link and verify it.'
-            '${widget.user.usesPassword ? '' : ' Confirm with Google to continue.'}',
+            '${widget.user.usesPassword
+                ? ''
+                : widget.user.usesApple
+                ? ' Confirm with Apple to continue.'
+                : ' Confirm with Google to continue.'}',
             style: SnippetFonts.body(14, color: c.inkDim, height: 1.4),
           ),
           const SizedBox(height: 20),

@@ -2,18 +2,20 @@ import 'package:flutter/material.dart';
 
 import '../../core/theme/snippet_colors.dart';
 import '../../core/theme/snippet_fonts.dart';
+import '../../services/account_deletion.dart';
 import '../../services/auth_service.dart';
 import '../../services/services.dart';
-import '../../widgets/icons/google_logo.dart';
 import '../../widgets/pill_button.dart';
 import '../../widgets/toast.dart';
 import '../auth/sign_in_sheet.dart';
 import 'password_confirm_dialog.dart';
+import 'phone_sync_buttons.dart';
 
 /// Bottom of Profile. What it offers depends on the account:
-/// signed out → sign in; on this phone → sync with Google and clear cards;
-/// Google or email → sign out and delete the account (email accounts
-/// confirm with their password first).
+/// signed out → sign in; on this phone → sync with Apple or Google and
+/// clear cards; Apple, Google, or email → sign out and delete the account
+/// (email accounts confirm with their password first; Apple and Google
+/// confirm with that provider before any data is removed).
 ///
 /// While one action runs it shows a spinner and the others are blocked.
 class AccountActions extends StatefulWidget {
@@ -58,16 +60,16 @@ class _AccountActionsState extends State<AccountActions> {
 
   Future<void> _signIn() => _guard(() => ensureSignedIn(context));
 
-  Future<void> _syncWithGoogle() {
+  Future<void> _sync(String id, Future<AppUser?> Function(AuthService) signIn) {
     final auth = Services.of(context).auth;
     final messenger = ScaffoldMessenger.of(context);
     return _guard(() async {
-      _spin('sync');
+      _spin(id);
       try {
         // Links the "this phone only" session, so its cards come along.
-        await auth.signInWithGoogle();
+        await signIn(auth);
       } catch (e) {
-        debugPrint('Google sign-in failed: $e');
+        debugPrint('Sign-in failed: $e');
         showToast(messenger, 'Could not sign in. Try again.');
       }
     });
@@ -129,9 +131,10 @@ class _AccountActionsState extends State<AccountActions> {
     await _guard(() async {
       const title = 'Delete account and data?';
       const body =
-          'This removes every saved card and signs you out. It cannot be '
-          'undone.';
-      final ok = widget.user?.usesPassword ?? false
+          'This permanently deletes your account and every saved card. '
+          'It cannot be undone.';
+      final passwordAccount = widget.user?.usesPassword ?? false;
+      final ok = passwordAccount
           ? await confirmPasswordDialog(
               context,
               title: title,
@@ -142,9 +145,18 @@ class _AccountActionsState extends State<AccountActions> {
       if (!ok) return;
       _spin('delete');
       try {
-        await s.library.clear();
-        await s.auth.deleteAccount();
+        await deleteSignedInAccount(
+          reauthenticate: () {
+            // The password dialog already refreshed the session.
+            if (passwordAccount) return Future<void>.value();
+            return s.auth.reauthenticateForAccountDeletion();
+          },
+          deleteUserData: s.library.clear,
+          deleteAuthUser: s.auth.deleteAccount,
+        );
         deleted = true;
+      } on AuthException catch (e) {
+        showToast(messenger, e.message);
       } catch (e) {
         debugPrint('Could not delete account: $e');
         showToast(messenger, 'Could not delete your account. Try again.');
@@ -191,35 +203,15 @@ class _AccountActionsState extends State<AccountActions> {
   }
 
   Widget _thisPhone() {
-    final c = context.colors;
-    final canSync = Services.of(context).auth.supportsGoogleSignIn;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (canSync) ...[
-          PillButton(
-            key: const Key('profile-sync-google'),
-            label: 'Sync with Google',
-            leading: const GoogleLogo(),
-            onPressed: _working
-                ? null
-                : () {
-                    _syncWithGoogle();
-                  },
-            busy: _running == 'sync',
-            background: c.white,
-            foreground: c.ink,
-            height: 50,
-            labelStyle: SnippetFonts.body(14, weight: FontWeight.w600),
-          ),
-          const SizedBox(height: 8),
-          Text(
-            'Keep your cards if you change phones.',
-            textAlign: TextAlign.center,
-            style: SnippetFonts.body(11, color: c.mist),
-          ),
-          const SizedBox(height: 4),
-        ],
+        PhoneSyncButtons(
+          auth: Services.of(context).auth,
+          working: _working,
+          running: _running,
+          onSync: (id, signIn) => _sync(id, signIn),
+        ),
         _link(
           id: 'clear',
           key: const Key('profile-clear-cards'),

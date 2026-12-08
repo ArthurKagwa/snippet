@@ -1,0 +1,102 @@
+default_platform(:ios)
+
+ROOT = File.expand_path("../..", __dir__)
+
+def pubspec_version
+  File.read(File.join(ROOT, "pubspec.yaml"))[/^version:\s*(\S+)/, 1]
+end
+
+def asc_key_path
+  ENV["SNIPPET_ASC_KEY_PATH"] ||
+    ENV["APP_STORE_CONNECT_API_KEY_KEY_FILEPATH"] ||
+    File.expand_path("~/.config/snippet/AuthKey.p8")
+end
+
+def asc_api_key
+  key_id = ENV["SNIPPET_ASC_KEY_ID"] || ENV["APP_STORE_CONNECT_API_KEY_KEY_ID"]
+  issuer_id = ENV["SNIPPET_ASC_ISSUER_ID"] || ENV["APP_STORE_CONNECT_API_KEY_ISSUER_ID"]
+  key_path = asc_key_path
+  UI.user_error!("Set SNIPPET_ASC_KEY_ID (the App Store Connect key id).") if key_id.to_s.empty?
+  UI.user_error!("Set SNIPPET_ASC_ISSUER_ID (the App Store Connect issuer id).") if issuer_id.to_s.empty?
+  UI.user_error!("No App Store Connect API key at #{key_path}") unless File.exist?(key_path)
+  header = File.read(key_path)
+  UI.user_error!("#{key_path} is not a .p8 private key") unless header.include?("PRIVATE KEY")
+  app_store_connect_api_key(
+    key_id: key_id,
+    issuer_id: issuer_id,
+    key_filepath: key_path,
+    duration: 1200,
+    in_house: false
+  )
+end
+
+def ipa_path
+  files = Dir[File.join(ROOT, "build/ios/ipa/*.ipa")]
+  UI.user_error!("No IPA in build/ios/ipa. Build first, without --skip-build.") if files.empty?
+  files.max_by { |path| File.mtime(path) }
+end
+
+def truthy(value)
+  value == true || value.to_s == "true"
+end
+
+# altool looks for AuthKey_<id>.p8 under ~/.appstoreconnect/private_keys.
+def link_api_key(key)
+  dir = File.expand_path("~/.appstoreconnect/private_keys")
+  FileUtils.mkdir_p(dir)
+  dest = File.join(dir, "AuthKey_#{key[:key_id]}.p8")
+  FileUtils.ln_sf(File.expand_path(key[:key_filepath]), dest)
+end
+
+def validate_ipa(ipa, key)
+  unless system("xcrun", "--find", "altool", out: File::NULL, err: File::NULL)
+    UI.user_error!("xcrun altool is missing. Install Xcode to validate the IPA.")
+  end
+  link_api_key(key)
+  sh(
+    "xcrun", "altool", "--validate-app",
+    "-f", ipa,
+    "-t", "ios",
+    "--apiKey", key[:key_id],
+    "--apiIssuer", key[:issuer_id]
+  )
+end
+
+platform :ios do
+  desc "Build the IPA and upload it to TestFlight. dry_run validates and does not upload."
+  lane :release do |options|
+    key = asc_api_key
+    ENV["SNIPPET_GOOGLE_URL_SCHEME"] = "required"
+    sh("bash", File.join(ROOT, "ios/scripts/google_sign_in_url_scheme.sh"))
+    unless truthy(options[:skip_build])
+      Dir.chdir(ROOT) do
+        sh("flutter", "build", "ipa", "--release")
+      end
+    end
+    ipa = ipa_path
+    if truthy(options[:dry_run])
+      validate_ipa(ipa, key)
+      UI.success("Dry run: validated #{File.basename(ipa)} (#{pubspec_version}) and did not upload it")
+    else
+      upload_to_testflight(
+        api_key: key,
+        ipa: ipa,
+        skip_waiting_for_build_processing: true,
+        skip_submission: true,
+        distribute_external: false
+      )
+      UI.success("Uploaded #{File.basename(ipa)} (#{pubspec_version}) to TestFlight")
+    end
+  end
+
+  desc "Check that the App Store Connect API key can see Snippet."
+  lane :check_key do
+    key = asc_api_key
+    build = latest_testflight_build_number(
+      api_key: key,
+      app_identifier: "com.arthur.snippet",
+      initial_build_number: 0
+    )
+    UI.success("API key accepted. Latest TestFlight build number: #{build}")
+  end
+end

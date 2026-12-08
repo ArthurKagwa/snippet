@@ -51,6 +51,7 @@ app.*.map.json
 lib/firebase_options.dart
 android/app/google-services.json
 ios/Runner/GoogleService-Info.plist
+ios/Flutter/GoogleSignIn.xcconfig
 ios/firebase_app_id_file.json
 macos/Runner/GoogleService-Info.plist
 macos/firebase_app_id_file.json
@@ -60,6 +61,9 @@ firebase_app_id_file.json
 *.jks
 *.keystore
 *.p12
+*.p8
+*.mobileprovision
+*.provisionprofile
 key.properties
 **/key.properties
 .env

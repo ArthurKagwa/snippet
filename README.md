@@ -18,7 +18,7 @@ Built with Flutter for Android and iOS (`com.arthur.snippet`). Website: [snippet
 - **Pick any passage**: any book, chapter and verse range, with a KJV / WEB toggle.
 - **Cobalt swipe design**: swipe up through 6 card styles (Vigil, Riso Loud, Dawn, Swiss, Night Watch, Cobalt Arch) and sideways through each style's colourways.
 - **Three export shapes**: Feed 1:1, Portrait 4:5 and Story 9:16, each laid out natively. Exported as PNG, saved to the gallery or shared.
-- **Optional account**: email and password or Google sign-in only gates the Library. Picking, swiping and exporting never need it.
+- **Optional account**: email and password, Google, or Sign in with Apple on iOS. Signing in only gates the Library. Picking, swiping and exporting never need it.
 - **Library**: saved cards sync to your account through Firestore.
 - **Hot content**: featured verses and an announcement banner come from Firebase Remote Config, with bundled fallbacks.
 - **Required Android update**: a minimum version code in Remote Config shows a blocking screen. The Update button opens this app on Google Play. Builds before this screen (version code 13 and earlier) do not enforce it.
@@ -91,7 +91,7 @@ and app IDs are not committed.
 
 1. Create a [Firebase](https://console.firebase.google.com/) project and register the Android app
    (`com.arthur.snippet`) and iOS app (`com.arthur.snippet`).
-2. In the Firebase console, enable **Authentication** → sign-in methods **Email/Password**, **Google**, and **Anonymous**.
+2. In the Firebase console, enable **Authentication** → sign-in methods **Email/Password**, **Google**, **Apple**, and **Anonymous**. Apple is required on iOS because Google sign-in is offered. The iOS app is already registered (`com.arthur.snippet` in `firebase.json`); download its `GoogleService-Info.plist` rather than creating a second iOS app. TestFlight steps are in [docs/ios-release.md](docs/ios-release.md).
 3. Enable **Cloud Firestore** (start in test mode or add rules from `firestore.rules` as you prefer).
 4. On your machine, install the FlutterFire CLI and generate config:
 
@@ -121,7 +121,7 @@ Do not commit `lib/firebase_options.dart`, `google-services.json`, `GoogleServic
 
 The app runs fully offline if Firebase is unavailable (local auth, cards kept on the device).
 
-- Services used: Authentication (email/password, Google), Firestore (Library), Remote Config.
+- Services used: Authentication (email/password, Google, and Sign in with Apple on iOS), Firestore (Library), Remote Config.
 - Email accounts must verify their address before completing setup or saving
   cards. Signup and unverified sign-in show a verification step with resend,
   status check, and account-switching actions. Returning from the browser

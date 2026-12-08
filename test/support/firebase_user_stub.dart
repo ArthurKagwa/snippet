@@ -5,10 +5,15 @@ import 'firebase_credential_stub.dart';
 
 class FirebaseUserStub extends Fake implements User, UserInfo {
   String address = 'reader@example.com';
+  String? name;
   bool verified = false;
   bool anonymous = false;
   String provider = EmailAuthProvider.PROVIDER_ID;
   FirebaseAuthException? reauthError;
+  FirebaseAuthException? deleteError;
+  FirebaseAuthException? providerReauthError;
+  bool deleted = false;
+  int deleteCalls = 0;
   FirebaseAuthException? reloadError;
   FirebaseAuthException? verificationError;
   final actions = <String>[];
@@ -19,7 +24,37 @@ class FirebaseUserStub extends Fake implements User, UserInfo {
   String get uid => 'user-1';
 
   @override
-  String? get displayName => null;
+  String? get displayName => name;
+
+  @override
+  Future<void> updateDisplayName(String? displayName) async {
+    name = displayName;
+    actions.add('name:$displayName');
+  }
+
+  @override
+  Future<void> delete() async {
+    actions.add('delete');
+    deleteCalls++;
+    if (deleteCalls == 1 && deleteError != null) throw deleteError!;
+    deleted = true;
+  }
+
+  @override
+  Future<UserCredential> reauthenticateWithProvider(
+    AuthProvider provider,
+  ) async {
+    actions.add('reauth-provider:${provider.providerId}');
+    if (providerReauthError case final error?) throw error;
+    return FirebaseCredentialStub(user: this);
+  }
+
+  @override
+  Future<UserCredential> linkWithProvider(AuthProvider provider) async {
+    actions.add('link-provider:${provider.providerId}');
+    if (providerReauthError case final error?) throw error;
+    return FirebaseCredentialStub(user: this);
+  }
 
   @override
   String? get email => address;

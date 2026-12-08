@@ -4,9 +4,11 @@ import 'package:google_sign_in/google_sign_in.dart';
 
 import 'auth_service.dart';
 import 'firebase_auth_error.dart';
+import 'firebase_auth_providers.dart';
+import 'sign_in_platforms.dart';
 
-/// [AuthService] backed by Firebase Auth, with Google and email/password
-/// as sign-in providers. Client IDs come from google-services.json /
+/// [AuthService] backed by Firebase Auth, with email/password, Google, and
+/// Sign in with Apple on iOS. Client IDs come from google-services.json /
 /// GoogleService-Info.plist, so nothing is hardcoded here.
 class FirebaseAuthService implements AuthService {
   FirebaseAuthService({FirebaseAuth? auth, GoogleSignIn? google})
@@ -25,9 +27,8 @@ class FirebaseAuthService implements AuthService {
           email: u.email,
           isAnonymous: u.isAnonymous,
           emailVerified: u.emailVerified,
-          usesPassword: u.providerData.any(
-            (p) => p.providerId == EmailAuthProvider.PROVIDER_ID,
-          ),
+          usesPassword: userUsesPassword(u),
+          usesApple: userUsesApple(u),
         );
 
   /// Runs [action], turning Firebase errors into [AuthException]s.
@@ -49,6 +50,10 @@ class FirebaseAuthService implements AuthService {
 
   @override
   bool get supportsGoogleSignIn => _google.supportsAuthenticate();
+
+  @override
+  bool get supportsAppleSignIn =>
+      appleSignInOffered(platform: defaultTargetPlatform, web: kIsWeb);
 
   @override
   bool get supportsEmailSignIn => true;
@@ -97,6 +102,15 @@ class FirebaseAuthService implements AuthService {
     }
     return _toAppUser(result.user);
   }
+
+  /// Returns null when the person cancels the Apple sheet.
+  @override
+  Future<AppUser?> signInWithApple() => _guard(() async {
+    final result = await appleSignInResult(_auth);
+    if (result == null) return null;
+    await applyAppleDisplayName(result);
+    return _toAppUser(_auth.currentUser);
+  });
 
   @override
   Future<AppUser> signInWithEmail(String email, String password) =>
@@ -155,37 +169,36 @@ class FirebaseAuthService implements AuthService {
   });
 
   @override
-  Future<void> changeEmail(String email, {String? password}) =>
-      _guard(() async {
-        final user = _emailUser();
-        final address = email.trim();
-        if (address.toLowerCase() == user.email!.toLowerCase()) {
-          throw const AuthException('Enter a different email address.');
-        }
-        final usesPassword = user.providerData.any(
-          (p) => p.providerId == EmailAuthProvider.PROVIDER_ID,
-        );
-        final AuthCredential credential;
-        if (usesPassword) {
-          if (password == null || password.isEmpty) {
-            throw const AuthException('Enter your current password.');
-          }
-          credential = EmailAuthProvider.credential(
-            email: user.email!,
-            password: password,
-          );
-        } else {
-          final googleCredential = await _googleCredential();
-          if (googleCredential == null) {
-            throw const AuthException(
-              'Confirm with Google to change your email.',
-            );
-          }
-          credential = googleCredential;
-        }
-        await user.reauthenticateWithCredential(credential);
-        await user.verifyBeforeUpdateEmail(address);
-      });
+  Future<void> changeEmail(
+    String email, {
+    String? password,
+  }) => _guard(() async {
+    final user = _emailUser();
+    final address = email.trim();
+    if (address.toLowerCase() == user.email!.toLowerCase()) {
+      throw const AuthException('Enter a different email address.');
+    }
+    if (userUsesPassword(user)) {
+      if (password == null || password.isEmpty) {
+        throw const AuthException('Enter your current password.');
+      }
+      await user.reauthenticateWithCredential(
+        EmailAuthProvider.credential(email: user.email!, password: password),
+      );
+    } else if (userUsesApple(user)) {
+      await confirmWithApple(
+        user,
+        cancelMessage: 'Confirm with Apple to change your email.',
+      );
+    } else {
+      final googleCredential = await _googleCredential();
+      if (googleCredential == null) {
+        throw const AuthException('Confirm with Google to change your email.');
+      }
+      await user.reauthenticateWithCredential(googleCredential);
+    }
+    await user.verifyBeforeUpdateEmail(address);
+  });
 
   @override
   Future<AppUser?> refreshUser() => _guard(() async {
@@ -223,6 +236,14 @@ class FirebaseAuthService implements AuthService {
     );
   });
 
+  /// Password accounts were confirmed already. Google and Apple show a prompt.
+  @override
+  Future<void> reauthenticateForAccountDeletion() => _guard(() async {
+    final user = _auth.currentUser;
+    if (user == null || user.isAnonymous || userUsesPassword(user)) return;
+    await confirmRecentLogin(user, googleCredential: _googleCredential);
+  });
+
   @override
   Future<void> signOut() async {
     if (_googleReady != null) {
@@ -235,24 +256,22 @@ class FirebaseAuthService implements AuthService {
     await _auth.signOut();
   }
 
-  /// Firebase only deletes accounts that signed in recently: email
-  /// accounts call [confirmPassword] first, and Google accounts re-confirm
-  /// with Google when asked to.
+  /// Deletes the Auth user. Saved cards must already be gone: callers use
+  /// [deleteSignedInAccount] so a cancelled prompt keeps them.
+  ///
+  /// Firebase rejects the delete when the sign-in is old. Password accounts
+  /// are asked to enter the password again. Google and Apple show a prompt.
   @override
-  Future<void> deleteAccount() async {
+  Future<void> deleteAccount() => _guard(() async {
     final user = _auth.currentUser;
     if (user == null) return;
     try {
       await user.delete();
     } on FirebaseAuthException catch (e) {
       if (e.code != 'requires-recent-login') rethrow;
-      final credential = await _googleCredential();
-      if (credential == null) {
-        throw StateError('Confirm with Google to delete your account');
-      }
-      await user.reauthenticateWithCredential(credential);
+      await confirmRecentLogin(user, googleCredential: _googleCredential);
       await user.delete();
     }
     await signOut();
-  }
+  });
 }

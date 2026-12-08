@@ -6,6 +6,7 @@ class AppUser {
     this.email,
     this.isAnonymous = false,
     this.usesPassword = false,
+    this.usesApple = false,
     this.emailVerified = false,
   });
 
@@ -14,8 +15,11 @@ class AppUser {
   final String? email;
   final bool isAnonymous;
 
-  /// Signed in with email and password (not Google).
+  /// Signed in with email and password (not Google or Apple).
   final bool usesPassword;
+
+  /// Signed in with Apple. Password still wins when both are linked.
+  final bool usesApple;
 
   /// Whether Firebase has verified the current email address.
   final bool emailVerified;

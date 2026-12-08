@@ -1,6 +1,6 @@
 # Snippet Privacy Policy
 
-_Last updated: 2026-10-15_
+_Last updated: 2026-12-07_
 
 Snippet ("the app") lets you browse Bible verses, turn them into shareable
 cards, and save them. This policy explains what data the app handles.
@@ -11,18 +11,21 @@ cards, and save them. This policy explains what data the app handles.
 saved cards stay on your device.
 
 **"Keep cards on this phone only"** (optional). Firebase Authentication
-creates an anonymous account ID so you can link Google later. Your cards stay
+creates an anonymous account ID so you can link Google or Apple later. Your cards stay
 on your device; we receive no name, email address or cards.
 
-**If you sign in with Google** (optional), Firebase Authentication receives
-your Google account ID, name, email address and profile photo link. We use
-them only to identify your account and show your name in the app.
+**If you sign in with Google or with Apple** (optional), Firebase
+Authentication receives the account ID, name and email address from that
+provider, and from Google a profile photo link. Apple may give you a private
+relay address instead of your real email. We use them only to identify your
+account and show your name in the app. On iPhone, Sign in with Apple is
+offered alongside Google. Email and password is also optional.
 
-**Saved cards.** Cards you save while signed in with Google (the verse text
-and reference, the card style you chose, and a save timestamp) are stored in
+**Saved cards.** Cards you save while signed in (the verse text and
+reference, the card style you chose, and a save timestamp) are stored in
 Google Cloud Firestore under your account, so they sync across devices. Cards
-you kept on this phone move to your account when you link Google. Only you can
-read or change them.
+you kept on this phone move to your account when you link Google or Apple.
+Only you can read or change them.
 
 **Remote Config.** The app fetches the verse of the day, announcements, and
 the minimum supported Android version from Firebase Remote Config. Firebase
@@ -54,8 +57,9 @@ Contractual Clauses.
 ## Retention and deletion
 
 Your data is kept until you delete it. In the app, go to **Profile → Delete
-account and data** to remove your saved cards and your account. You can also
-request deletion at https://snippetverses.app/delete-account or by emailing support@snippetverses.app;
+account and data** to remove your saved cards from Firestore and delete the
+Firebase account. You confirm with your password, Google, or Apple first.
+You can also request deletion at https://snippetverses.app/delete-account or by emailing support@snippetverses.app;
 we will act on requests within 30 days.
 
 ## Your rights

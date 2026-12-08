@@ -20,10 +20,10 @@ service provider, which Play does not count as sharing.
 
 | Category → type | Collected | Shared | Processed ephemerally | Required or optional | Purposes |
 | --- | --- | --- | --- | --- | --- |
-| Personal info → **Name** | Yes | No | No | Optional (Google sign-in) | App functionality, Account management |
-| Personal info → **Email address** | Yes | No | No | Optional (Google sign-in) | App functionality, Account management |
-| Personal info → **User IDs** | Yes | No | No | Optional (Google or "this phone only" sign-in) | App functionality, Account management |
-| App activity → **Other user-generated content** (saved cards) | Yes | No | No | Optional (only when signed in with Google) | App functionality |
+| Personal info → **Name** | Yes | No | No | Optional (Google, Apple, or email sign-in) | App functionality, Account management |
+| Personal info → **Email address** | Yes | No | No | Optional (Google, Apple, or email sign-in) | App functionality, Account management |
+| Personal info → **User IDs** | Yes | No | No | Optional (Google, Apple, email, or "this phone only" sign-in) | App functionality, Account management |
+| App activity → **Other user-generated content** (saved cards) | Yes | No | No | Optional (only when signed in with Google, Apple, or email) | App functionality |
 | Device or other IDs → **Device or other IDs** (Firebase installation ID, used by Remote Config) | Yes | No | No | Required | App functionality |
 
 Not collected (leave unchecked): location, financial info, health, messages,
@@ -33,14 +33,16 @@ performance data.
 
 ## Why each answer
 
-- **Name, email, user ID**: Firebase Authentication receives them on Google
-  sign-in (`lib/services/firebase_auth_service.dart`). "Keep cards on this
-  phone only" creates an anonymous Firebase user ID, with no name or email.
-  Google also passes a profile photo link; it is a URL, not an image file, so
-  it is not the "Photos" data type.
+- **Name, email, user ID**: Firebase Authentication receives them on Google,
+  Apple (iOS), or email sign-in (`lib/services/firebase_auth_service.dart`).
+  "Keep cards on this phone only" creates an anonymous Firebase user ID, with
+  no name or email. Google also passes a profile photo link; it is a URL, not
+  an image file, so it is not the "Photos" data type. Apple may supply a
+  private relay email.
 - **Saved cards**: `users/{uid}/cards/{cardId}` in Firestore
-  (`lib/data/saved_card.dart`, `firestore.rules`), only for Google accounts.
-  Phone-only cards live in a local file (`lib/app.dart`).
+  (`lib/data/saved_card.dart`, `firestore.rules`) for Google, Apple, and email
+  accounts. Phone-only cards live in a local file (`lib/app.dart`). Profile →
+  Delete account and data removes those cards and the Firebase Auth user.
 - **Installation ID**: Firebase Remote Config generates one to fetch the verse
   of the day, announcements, and the minimum supported Android version.
 - **Not collected**: exported images go to the gallery or share sheet on the

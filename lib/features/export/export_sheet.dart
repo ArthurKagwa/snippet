@@ -127,14 +127,18 @@ class _ExportSheetState extends State<ExportSheet> {
     }
   }
 
-  Future<void> _share() => _run('share', (s, png) async {
-    final config = await s.contentConfig.load();
-    await s.export.share(
-      png,
-      name: _fileName,
-      text: config.captionFor(widget.content),
-    );
-  });
+  Future<void> _share(BuildContext anchor) {
+    final origin = shareAnchorOf(anchor);
+    return _run('share', (s, png) async {
+      final config = await s.contentConfig.load();
+      await s.export.share(
+        png,
+        name: _fileName,
+        text: config.captionFor(widget.content),
+        sharePositionOrigin: origin,
+      );
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -242,15 +246,17 @@ class _ExportSheetState extends State<ExportSheet> {
             const SizedBox(width: 8),
             Expanded(
               flex: 13,
-              child: PillButton(
-                key: const Key('share-image'),
-                label: 'Share',
-                icon: Icons.share_rounded,
-                onPressed: _busy ? null : _share,
-                busy: _running == 'share',
-                background: c.cobalt,
-                foreground: c.white,
-                fontSize: 14,
+              child: Builder(
+                builder: (buttonContext) => PillButton(
+                  key: const Key('share-image'),
+                  label: 'Share',
+                  icon: Icons.share_rounded,
+                  onPressed: _busy ? null : () => _share(buttonContext),
+                  busy: _running == 'share',
+                  background: c.cobalt,
+                  foreground: c.white,
+                  fontSize: 14,
+                ),
               ),
             ),
           ],

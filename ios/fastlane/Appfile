@@ -1,0 +1,3 @@
+# Signing uses the team selected in Xcode. Upload uses the App Store
+# Connect API key from the environment, not an Apple ID password.
+app_identifier("com.arthur.snippet")

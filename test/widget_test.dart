@@ -18,6 +18,7 @@ class _FakeExport implements ExportService {
   final List<double> ratios = [];
   final List<String?> captions = [];
   final List<String> texts = [];
+  final List<Rect?> origins = [];
   final List<String> opened = [];
 
   /// When set, saving waits on it, so a test can tap while work is pending.
@@ -58,10 +59,17 @@ class _FakeExport implements ExportService {
     Uint8List png, {
     required String name,
     String? text,
-  }) async => captions.add(text);
+    Rect? sharePositionOrigin,
+  }) async {
+    captions.add(text);
+    origins.add(sharePositionOrigin);
+  }
 
   @override
-  Future<void> shareText(String text) async => texts.add(text);
+  Future<void> shareText(String text, {Rect? sharePositionOrigin}) async {
+    texts.add(text);
+    origins.add(sharePositionOrigin);
+  }
 }
 
 class _FakeLauncher extends UrlLauncherPlatform {
@@ -196,6 +204,10 @@ void main() {
     await tester.tap(find.byKey(const Key('share-image')));
     await tester.pumpAndSettle();
     expect(export.captions, ['PSALM 46:10 · KJV']);
+    // iPad presents the share sheet as a popover and crashes without an
+    // anchor. The iPhone-only build still supplies one.
+    expect(export.origins.single?.width, greaterThan(0));
+    expect(export.origins.single?.height, greaterThan(0));
   });
 
   testWidgets('HD is the default and the toggle can turn it off', (

@@ -16,7 +16,8 @@ class ProfileCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.colors;
     final u = user;
-    final google = u != null && !u.isAnonymous && !u.usesPassword;
+    final google =
+        u != null && !u.isAnonymous && !u.usesPassword && !u.usesApple;
     final initials = u?.initials ?? '';
     final name = u == null
         ? 'Not signed in'
@@ -29,6 +30,8 @@ class ProfileCard extends StatelessWidget {
         ? 'Cards stay on this device'
         : u.usesPassword
         ? 'Signed in with email'
+        : u.usesApple
+        ? 'Signed in with Apple'
         : 'Signed in with Google';
     return Row(
       children: [

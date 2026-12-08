@@ -71,6 +71,11 @@ class _SignInSheetState extends State<SignInSheet> {
     return _signIn('google', () async => await auth.signInWithGoogle() != null);
   }
 
+  Future<void> _apple() {
+    final auth = Services.of(context).auth;
+    return _signIn('apple', () async => await auth.signInWithApple() != null);
+  }
+
   Future<void> _thisPhoneOnly() {
     final auth = Services.of(context).auth;
     return _signIn('local', () async {
@@ -121,7 +126,7 @@ class _SignInSheetState extends State<SignInSheet> {
         if (_email)
           EmailSignInForm(
             onSignedIn: _complete,
-            onBack: auth.supportsGoogleSignIn
+            onBack: auth.supportsGoogleSignIn || auth.supportsAppleSignIn
                 ? () => setState(() => _email = false)
                 : null,
           )
@@ -146,11 +151,27 @@ class _SignInSheetState extends State<SignInSheet> {
     );
   }
 
-  /// Google first, then email, then "this phone only" where Google is
-  /// missing.
+  /// Apple first on iOS (guideline 4.8), then Google, then email. "This
+  /// phone only" is the fallback when neither social provider is available.
   List<Widget> _options(AuthService auth) {
     final c = context.colors;
+    final social = auth.supportsGoogleSignIn || auth.supportsAppleSignIn;
     return [
+      if (auth.supportsAppleSignIn)
+        SizedBox(
+          width: double.infinity,
+          child: PillButton(
+            key: const Key('apple-sign-in'),
+            label: 'Continue with Apple',
+            icon: Icons.apple,
+            onPressed: _busy ? null : _apple,
+            busy: _running == 'apple',
+            foreground: c.white,
+            background: c.ink,
+            labelStyle: SnippetFonts.body(14, weight: FontWeight.w600),
+          ),
+        ),
+      if (auth.supportsAppleSignIn) const SizedBox(height: 10),
       SizedBox(
         width: double.infinity,
         child: PillButton(
@@ -182,7 +203,7 @@ class _SignInSheetState extends State<SignInSheet> {
         ),
         const SizedBox(height: 4),
       ],
-      if (!auth.supportsGoogleSignIn) ...[
+      if (!social) ...[
         const SizedBox(height: 8),
         Text(
           'Google sign-in is not set up in this build yet.',

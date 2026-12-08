@@ -7,6 +7,7 @@ import '../../core/theme/snippet_colors.dart';
 import '../../core/theme/snippet_fonts.dart';
 import '../../data/bible_repository.dart';
 import '../../services/auth_service.dart';
+import '../../services/export_service.dart';
 import '../../services/services.dart';
 import '../../widgets/arch_sheet.dart';
 import '../../widgets/circle_button.dart';
@@ -60,12 +61,16 @@ class ProfileScreen extends StatelessWidget {
     if (shape != null) settings.defaultShape = shape;
   }
 
-  Future<void> _invite(BuildContext context) async {
-    final s = Services.of(context);
-    final messenger = ScaffoldMessenger.of(context);
+  Future<void> _invite(BuildContext anchor) async {
+    final origin = shareAnchorOf(anchor);
+    final s = Services.of(anchor);
+    final messenger = ScaffoldMessenger.of(anchor);
     try {
       final config = await s.contentConfig.load();
-      await s.export.shareText(config.inviteMessage);
+      await s.export.shareText(
+        config.inviteMessage,
+        sharePositionOrigin: origin,
+      );
     } catch (e) {
       debugPrint('Invite failed: $e');
       showToast(messenger, 'Could not open sharing. Try again.');
@@ -221,10 +226,12 @@ class ProfileScreen extends StatelessWidget {
         SettingsSection(
           title: 'About',
           children: [
-            SettingsRow(
-              key: const Key('profile-invite'),
-              label: 'Invite a friend',
-              onTap: () => _invite(context),
+            Builder(
+              builder: (rowContext) => SettingsRow(
+                key: const Key('profile-invite'),
+                label: 'Invite a friend',
+                onTap: () => _invite(rowContext),
+              ),
             ),
             const SettingsRow(
               label: 'Bible texts',
