@@ -1,8 +1,9 @@
-# Regenerate with: dart pub global run flutter_launcher_icons
-# Sources are the SVGs in assets/icon/ (C0 "Cobalt Arch"), rendered to PNG.
+# Regenerate Android with: dart pub global run flutter_launcher_icons
+# Sources are the SVGs in assets/icon/, rendered to PNG. ios is false while
+# the festive icon is in place, so this command does not touch iOS.
 flutter_launcher_icons:
   android: "ic_launcher"
-  ios: true
+  ios: false
   image_path: "assets/icon/icon.png"
   remove_alpha_ios: true
   min_sdk_android: 24

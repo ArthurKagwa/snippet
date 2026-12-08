@@ -161,6 +161,15 @@ The app runs fully offline if Firebase is unavailable (local auth, cards kept on
 - Security rules are in `firestore.rules`.
 - Add your debug and release SHA-1/SHA-256 to the Android app for Google sign-in.
 
+## Seasonal launcher icon
+
+The Android launcher icon and the Play listing icon are the frosted Cobalt Arch until 7 January 2027. The plain sources are in `assets/icon/original/`. iOS icons are not part of this set. To put the plain icon back:
+
+1. Copy the files in `assets/icon/original/` over the same names in `assets/icon/`.
+2. In `flutter_launcher_icons.yaml`, set `ios: true` if iOS should be regenerated from those sources. It is `false` for this season so the command below does not touch iOS.
+3. Run `dart pub global run flutter_launcher_icons`.
+4. Copy `android/fastlane/metadata/android/en-GB/icon-original.png` to `android/fastlane/metadata/android/en-GB/images/icon.png`.
+
 ## Contributing
 
 1. Branch from `main`; direct pushes to `main` are blocked.
