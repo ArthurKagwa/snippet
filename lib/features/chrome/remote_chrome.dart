@@ -12,10 +12,11 @@ import '../../services/remote_assets.dart';
 /// Theme and wordmark resolved from Remote Config, with the built-in look
 /// until the first good value arrives.
 class ChromeView {
-  const ChromeView({required this.theme, this.logo});
+  const ChromeView({required this.theme, this.logo, this.frost = false});
 
   final ThemeData theme;
   final Uint8List? logo;
+  final bool frost;
 }
 
 class RemoteChromeHost extends StatefulWidget {
@@ -43,6 +44,7 @@ class RemoteChromeHost extends StatefulWidget {
 class _RemoteChromeHostState extends State<RemoteChromeHost> {
   ThemeData _theme = AppTheme.cobaltSwipe();
   Uint8List? _logo;
+  var _frost = false;
 
   @override
   void initState() {
@@ -65,6 +67,7 @@ class _RemoteChromeHostState extends State<RemoteChromeHost> {
       setState(() {
         _theme = AppTheme.forColors(snapshot.colors);
         _logo = snapshot.logo;
+        _frost = snapshot.frost;
       });
     } catch (e) {
       debugPrint('Remote chrome unavailable, using the built-in theme: $e');
@@ -73,6 +76,9 @@ class _RemoteChromeHostState extends State<RemoteChromeHost> {
 
   @override
   Widget build(BuildContext context) {
-    return widget.builder(context, ChromeView(theme: _theme, logo: _logo));
+    return widget.builder(
+      context,
+      ChromeView(theme: _theme, logo: _logo, frost: _frost),
+    );
   }
 }

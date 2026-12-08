@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../core/theme/snippet_colors.dart';
 import '../core/theme/snippet_fonts.dart';
 import '../features/chrome/app_logo_scope.dart';
+import 'festive_wordmark.dart';
 
 /// "snippet" in Syne ExtraBold with the lime full stop.
 class SnippetWordmark extends StatelessWidget {
@@ -31,6 +32,9 @@ class SnippetWordmark extends StatelessWidget {
           ),
         ),
       );
+    }
+    if (AppLogoScope.frostOf(context)) {
+      return FestiveWordmark(size: size);
     }
     final c = context.colors;
     return Semantics(

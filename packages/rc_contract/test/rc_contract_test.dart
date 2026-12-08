@@ -115,6 +115,16 @@ void main() {
       isNotNull,
     );
     expect(validateParameter('app_logo', '{}'), isNull);
+    final frost = parseLogo(seasonalAppLogoJson);
+    expect(frost, isA<LogoReady>());
+    final bundled = (frost as LogoReady).spec;
+    expect(bundled.mark, frostMark);
+    expect(bundled.url, isNull);
+    expect(bundled.activeOn(DateTime(2026, 12, 25)), isTrue);
+    expect(bundled.activeOn(DateTime(2026, 12, 6)), isFalse);
+    expect(bundled.activeOn(DateTime(2027, 1, 7)), isFalse);
+    expect(parseLogo('{"mark":"tinsel"}'), isA<LogoInvalid>());
+    expect(validateParameter('app_logo', seasonalAppLogoJson), isNull);
   });
 
   test('festive ornaments are per style and stop after the end date', () {
