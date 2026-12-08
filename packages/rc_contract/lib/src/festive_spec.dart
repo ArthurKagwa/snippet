@@ -31,14 +31,18 @@ class FestiveSpec {
   final DateTime? end;
   final Map<String, OrnamentKind> styles;
 
-  OrnamentKind? kindFor(String styleId, DateTime day) {
-    if (!enabled) return null;
+  /// True when the season flag is on and [day] is inside the optional window.
+  bool activeOn(DateTime day) {
+    if (!enabled) return false;
     final from = start;
     final until = end;
-    if (from != null || until != null) {
-      if (from == null || until == null) return null;
-      if (!dateInRange(day, from, until)) return null;
-    }
+    if (from == null && until == null) return true;
+    if (from == null || until == null) return false;
+    return dateInRange(day, from, until);
+  }
+
+  OrnamentKind? kindFor(String styleId, DateTime day) {
+    if (!activeOn(day)) return null;
     return styles[styleId];
   }
 
