@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../../cards/apply_festive.dart';
 import '../../cards/card_catalog.dart';
+import '../../cards/festive_state.dart';
 import '../../core/theme/snippet_colors.dart';
 import '../../data/app_settings.dart';
 import '../../data/bible_models.dart';
@@ -15,6 +16,7 @@ import '../../services/verse_reminder_service.dart';
 import '../shell/shell_controller.dart';
 import 'book_picker_sheet.dart';
 import 'daily_verse_listener.dart';
+import 'falling_snow.dart';
 import 'home_greeting.dart';
 import 'home_header.dart';
 import 'verse_of_day.dart';
@@ -228,39 +230,47 @@ class _HomeScreenState extends State<HomeScreen> {
       onRefresh: _refreshDay,
       onNotification: _onNotification,
       child: Scaffold(
-        body: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
+        body: Stack(
           children: [
-            HomeHeader(announcement: _announcement),
-            if (_error != null)
-              Expanded(
-                child: Center(
-                  child: Text(
-                    'Could not load Bible text: $_error',
-                    style: TextStyle(color: c.white),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                HomeHeader(announcement: _announcement),
+                if (_error != null)
+                  Expanded(
+                    child: Center(
+                      child: Text(
+                        'Could not load Bible text: $_error',
+                        style: TextStyle(color: c.white),
+                      ),
+                    ),
+                  )
+                else if (_loading)
+                  Expanded(
+                    child: Center(
+                      child: CircularProgressIndicator(color: c.lime),
+                    ),
+                  )
+                else ...[
+                  const Padding(
+                    padding: EdgeInsets.fromLTRB(24, 20, 24, 0),
+                    child: HomeGreeting(),
                   ),
-                ),
-              )
-            else if (_loading)
-              Expanded(
-                child: Center(child: CircularProgressIndicator(color: c.lime)),
-              )
-            else ...[
-              const Padding(
-                padding: EdgeInsets.fromLTRB(24, 20, 24, 0),
-                child: HomeGreeting(),
-              ),
-              if (_votd != null)
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(24, 12, 24, 20),
-                  child: VerseOfDay(
-                    passage: _votd!,
-                    day: _today,
-                    onSelect: () => _setRange(_votd!.range),
-                  ),
-                ),
-              Expanded(child: _panel()),
-            ],
+                  if (_votd != null)
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(24, 12, 24, 20),
+                      child: VerseOfDay(
+                        passage: _votd!,
+                        day: _today,
+                        onSelect: () => _setRange(_votd!.range),
+                      ),
+                    ),
+                  Expanded(child: _panel()),
+                ],
+              ],
+            ),
+            if (FestiveState.spec.activeOn(FestiveState.day))
+              const Positioned.fill(child: FallingSnow()),
           ],
         ),
       ),

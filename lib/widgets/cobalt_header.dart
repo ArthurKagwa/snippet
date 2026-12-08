@@ -18,7 +18,7 @@ class CobaltHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final top = MediaQuery.paddingOf(context).top;
     return ColoredBox(
-      color: context.colors.cobalt,
+      color: context.colors.header,
       child: Padding(
         padding: EdgeInsets.fromLTRB(16, top + 8, 16, 12 + extraBottom),
         child: SizedBox(height: rowHeight, child: child),

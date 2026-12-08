@@ -28,6 +28,8 @@ class SnippetColors extends ThemeExtension<SnippetColors> {
     required this.googleGreen,
     required this.googleYellow,
     required this.googleRed,
+    required this.header,
+    required this.onHeader,
   });
 
   static const SnippetColors cobaltSwipe = SnippetColors(
@@ -54,6 +56,8 @@ class SnippetColors extends ThemeExtension<SnippetColors> {
     googleGreen: Color(0xFF34A853),
     googleYellow: Color(0xFFFBBC05),
     googleRed: Color(0xFFEA4335),
+    header: Color(0xFF2433D6),
+    onHeader: Color(0xFFF7F7FF),
   );
 
   final Color cobalt;
@@ -80,6 +84,10 @@ class SnippetColors extends ThemeExtension<SnippetColors> {
   final Color googleYellow;
   final Color googleRed;
 
+  /// Top band and, when it differs from [cobalt], the selected nav pill.
+  final Color header;
+  final Color onHeader;
+
   /// Chrome from a validated Remote Config theme. Dialog paper and the
   /// Google brand colours stay as shipped.
   factory SnippetColors.fromRemote({
@@ -91,12 +99,15 @@ class SnippetColors extends ThemeExtension<SnippetColors> {
     required Color onAccent,
     required Color onBackground,
     required Color onSurface,
+    Color? secondary,
+    Color? onSecondary,
   }) {
     final builtin = cobaltSwipe;
     Color mix(Color a, Color b, double t) => Color.lerp(a, b, t)!;
+    final headerFill = secondary ?? primary;
     return SnippetColors(
       cobalt: primary,
-      cobaltDeep: mix(primary, const Color(0xFF000000), 0.45),
+      cobaltDeep: mix(headerFill, const Color(0xFF000000), 0.45),
       black: background,
       white: onBackground,
       line: onPrimary.withValues(alpha: 0.28),
@@ -118,6 +129,8 @@ class SnippetColors extends ThemeExtension<SnippetColors> {
       googleGreen: builtin.googleGreen,
       googleYellow: builtin.googleYellow,
       googleRed: builtin.googleRed,
+      header: headerFill,
+      onHeader: onSecondary ?? onPrimary,
     );
   }
 
@@ -125,7 +138,37 @@ class SnippetColors extends ThemeExtension<SnippetColors> {
   SnippetColors copyWith() => this;
 
   @override
-  SnippetColors lerp(SnippetColors? other, double t) => this;
+  SnippetColors lerp(SnippetColors? other, double t) {
+    if (other == null) return this;
+    Color mix(Color a, Color b) => Color.lerp(a, b, t)!;
+    return SnippetColors(
+      cobalt: mix(cobalt, other.cobalt),
+      cobaltDeep: mix(cobaltDeep, other.cobaltDeep),
+      black: mix(black, other.black),
+      white: mix(white, other.white),
+      line: mix(line, other.line),
+      lineDark: mix(lineDark, other.lineDark),
+      mist: mix(mist, other.mist),
+      mistFaint: mix(mistFaint, other.mistFaint),
+      lime: mix(lime, other.lime),
+      stone: mix(stone, other.stone),
+      stone2: mix(stone2, other.stone2),
+      ink: mix(ink, other.ink),
+      inkDim: mix(inkDim, other.inkDim),
+      surfaceDark: mix(surfaceDark, other.surfaceDark),
+      archLine: mix(archLine, other.archLine),
+      track: mix(track, other.track),
+      scrim: mix(scrim, other.scrim),
+      shadow: mix(shadow, other.shadow),
+      danger: mix(danger, other.danger),
+      googleBlue: mix(googleBlue, other.googleBlue),
+      googleGreen: mix(googleGreen, other.googleGreen),
+      googleYellow: mix(googleYellow, other.googleYellow),
+      googleRed: mix(googleRed, other.googleRed),
+      header: mix(header, other.header),
+      onHeader: mix(onHeader, other.onHeader),
+    );
+  }
 }
 
 extension SnippetColorsX on BuildContext {

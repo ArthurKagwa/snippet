@@ -18,6 +18,8 @@ class ThemeColors {
     required this.onAccent,
     required this.onBackground,
     required this.onSurface,
+    this.secondary,
+    this.onSecondary,
   });
 
   final int primary;
@@ -29,8 +31,14 @@ class ThemeColors {
   final int onBackground;
   final int onSurface;
 
+  /// Optional evergreen (or other) fill. Older apps ignore it.
+  final int? secondary;
+  final int? onSecondary;
+
   /// The Cobalt swipe tokens, so an unchanged remote theme paints nothing new.
   bool get matchesBuiltin =>
+      secondary == null &&
+      onSecondary == null &&
       primary == 0x2433D6 &&
       accent == 0xD9F75B &&
       background == 0x0B0B0D &&
@@ -50,7 +58,9 @@ class ThemeColors {
       other.onPrimary == onPrimary &&
       other.onAccent == onAccent &&
       other.onBackground == onBackground &&
-      other.onSurface == onSurface;
+      other.onSurface == onSurface &&
+      other.secondary == secondary &&
+      other.onSecondary == onSecondary;
 
   @override
   int get hashCode => Object.hash(
@@ -62,6 +72,8 @@ class ThemeColors {
     onAccent,
     onBackground,
     onSurface,
+    secondary,
+    onSecondary,
   );
 }
 
@@ -177,6 +189,27 @@ Object _colors(Map json) {
     }
     on[key] = color;
   }
+  int? secondary;
+  int? onSecondary;
+  if (json.containsKey('secondary')) {
+    final fill = parseRgb(json['secondary']);
+    if (fill == null) return 'secondary must be #RRGGBB';
+    final explicit = json['onSecondary'];
+    if (explicit == null) {
+      final chosen = _readableText(fill);
+      if (chosen == null)
+        return 'secondary does not contrast with black or white';
+      onSecondary = chosen;
+    } else {
+      final ink = parseRgb(explicit);
+      if (ink == null) return 'onSecondary must be #RRGGBB';
+      if (contrastRatio(fill, ink) < minContrast) {
+        return 'onSecondary contrasts poorly with secondary';
+      }
+      onSecondary = ink;
+    }
+    secondary = fill;
+  }
   final colors = ThemeColors(
     primary: rgb['primary']!,
     accent: rgb['accent']!,
@@ -186,6 +219,8 @@ Object _colors(Map json) {
     onAccent: on['accent']!,
     onBackground: on['background']!,
     onSurface: on['surface']!,
+    secondary: secondary,
+    onSecondary: onSecondary,
   );
   final problem = _chrome(colors);
   if (problem != null) return problem;

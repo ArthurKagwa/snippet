@@ -43,6 +43,13 @@ void main() {
     final season = document.colorsOn(DateTime(2026, 12, 25));
     expect(season.primary, 0x8F1D2C);
     expect(season.accent, 0xE4C36A);
+    expect(season.secondary, 0x1F5C45);
+    expect(season.onSecondary, 0xFFF8F2);
+    expect(
+      contrastRatio(season.secondary!, season.onSecondary!),
+      greaterThanOrEqualTo(4.5),
+    );
+    expect(document.colorsOn(DateTime(2026, 12, 6)).secondary, isNull);
     expect(document.colorsOn(DateTime(2027, 1, 7)).matchesBuiltin, isTrue);
     expect(parseTheme(''), isA<ThemeAbsent>());
     expect(parseTheme('{}'), isA<ThemeAbsent>());
@@ -55,6 +62,17 @@ void main() {
     );
     expect(validateParameter('app_theme', '{}'), isNull);
     expect(validateParameter('app_theme', seasonalAppThemeJson), isNull);
+    final withoutSecondary = parseTheme(
+      '{"primary":"#2433D6","accent":"#D9F75B","background":"#0B0B0D","surface":"#1A1A1F","garland":"#1F5C45"}',
+    );
+    expect(withoutSecondary, isA<ThemeReady>());
+    expect((withoutSecondary as ThemeReady).document.base.secondary, isNull);
+    expect(
+      parseTheme(
+        '{"primary":"#2433D6","accent":"#D9F75B","background":"#0B0B0D","surface":"#1A1A1F","secondary":"#888888","onSecondary":"#808080"}',
+      ),
+      isA<ThemeInvalid>(),
+    );
   });
 
   test('logo urls are allowlisted and images are checked', () {
@@ -112,6 +130,9 @@ void main() {
     expect(spec.kindFor('jotter', DateTime(2026, 12, 25)), isNull);
     expect(spec.kindFor('vigil', DateTime(2026, 12, 6)), isNull);
     expect(spec.kindFor('vigil', DateTime(2027, 1, 7)), isNull);
+    expect(spec.activeOn(DateTime(2026, 12, 25)), isTrue);
+    expect(spec.activeOn(DateTime(2026, 12, 6)), isFalse);
+    expect(spec.activeOn(DateTime(2027, 1, 7)), isFalse);
     expect(parseFestive(''), isA<FestiveAbsent>());
     expect(
       parseFestive('{"enabled":true,"styles":{"vigil":"tinsel"}}'),

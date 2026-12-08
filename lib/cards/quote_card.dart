@@ -5,6 +5,7 @@ import 'card_palette.dart';
 import 'card_shape.dart';
 import 'card_style_spec.dart';
 import 'snippet_mark.dart';
+import 'snow_dust.dart';
 
 /// Hero tag shared by every on-screen copy of one style + colourway, so a
 /// thumbnail can fly into the full-size card.
@@ -38,6 +39,7 @@ class QuoteCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = variant.palette;
+    final dust = showSnowDust(style, content, shape);
     return AspectRatio(
       aspectRatio: shape.aspectRatio,
       child: FittedBox(
@@ -57,6 +59,10 @@ class QuoteCard extends StatelessWidget {
                     child: SnippetMark(
                       color: palette.ink.withValues(alpha: 0.55),
                     ),
+                  ),
+                if (dust)
+                  Positioned.fill(
+                    child: SnowDust(background: palette.background),
                   ),
               ],
             ),

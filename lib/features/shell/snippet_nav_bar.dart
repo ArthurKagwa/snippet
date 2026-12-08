@@ -5,7 +5,8 @@ import '../../core/theme/snippet_fonts.dart';
 import '../../widgets/icons/arch_icon.dart';
 import 'shell_controller.dart';
 
-/// Home / Styles / Saved. The current tab sits in a lime pill.
+/// Home / Styles / Saved. The current tab sits in a lime pill, or the
+/// seasonal header colour when Remote Config supplies a secondary fill.
 class SnippetNavBar extends StatelessWidget {
   const SnippetNavBar({super.key, required this.tab, required this.onTab});
 
@@ -15,8 +16,11 @@ class SnippetNavBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
+    final greenNav = c.header != c.cobalt;
     Widget item(ShellTab t, String label, Widget icon) {
       final on = t == tab;
+      final fill = greenNav ? c.header : c.lime;
+      final ink = greenNav ? c.onHeader : c.ink;
       return Expanded(
         child: Semantics(
           button: true,
@@ -35,11 +39,11 @@ class SnippetNavBar extends StatelessWidget {
                     width: 56,
                     height: 30,
                     decoration: ShapeDecoration(
-                      color: on ? c.lime : c.black.withAlpha(0),
+                      color: on ? fill : c.black.withAlpha(0),
                       shape: const StadiumBorder(),
                     ),
                     child: IconTheme(
-                      data: IconThemeData(color: on ? c.ink : c.mist, size: 21),
+                      data: IconThemeData(color: on ? ink : c.mist, size: 21),
                       child: Center(child: icon),
                     ),
                   ),

@@ -26,6 +26,12 @@ class AppTheme {
         onAccent: Color(0xFF000000 | colors.onAccent),
         onBackground: Color(0xFF000000 | colors.onBackground),
         onSurface: Color(0xFF000000 | colors.onSurface),
+        secondary: colors.secondary == null
+            ? null
+            : Color(0xFF000000 | colors.secondary!),
+        onSecondary: colors.onSecondary == null
+            ? null
+            : Color(0xFF000000 | colors.onSecondary!),
       ),
     );
   }
