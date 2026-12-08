@@ -60,6 +60,9 @@ dev_dependencies:
   # rules and activating additional ones.
   flutter_lints: ^6.0.0
   url_launcher_platform_interface: ^2.3.2
+  # Root `flutter analyze` also reads packages/rc_contract/test, and a root
+  # pub get does not install that package's dev_dependencies.
+  test: ^1.25.0
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec
