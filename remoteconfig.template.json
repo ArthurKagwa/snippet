@@ -78,9 +78,9 @@
     },
     "app_logo": {
       "defaultValue": {
-        "value": "{}"
+        "value": "{\"mark\":\"frost\",\"start\":\"2026-12-07\",\"end\":\"2027-01-07\"}"
       },
-      "description": "JSON home wordmark: url, optional start and end (end exclusive). HTTPS only on firebasestorage.googleapis.com, storage.googleapis.com, or *.firebasestorage.app. Empty or invalid uses the bundled mark.",
+      "description": "JSON home wordmark. url must be https on Firebase Storage, or set mark to frost. Optional start and end (end exclusive). Empty or invalid uses the plain mark.",
       "valueType": "JSON"
     },
     "festive": {

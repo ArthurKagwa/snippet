@@ -12,10 +12,18 @@ bool logoHostAllowed(String host) {
   return name.endsWith(suffix) && name.length > suffix.length;
 }
 
-class LogoSpec {
-  const LogoSpec({required this.url, this.start, this.end});
+/// Bundled wordmark with a little frost. Older apps ignore this and keep
+/// the plain mark, because they only understand a hosted url.
+const frostMark = 'frost';
 
-  final Uri url;
+class LogoSpec {
+  const LogoSpec({this.url, this.mark, this.start, this.end});
+
+  /// Hosted image. Null when [mark] names a bundled drawing.
+  final Uri? url;
+
+  /// A bundled drawing, or null when [url] is the wordmark.
+  final String? mark;
   final DateTime? start;
   final DateTime? end;
 
@@ -31,11 +39,12 @@ class LogoSpec {
   bool operator ==(Object other) =>
       other is LogoSpec &&
       other.url == url &&
+      other.mark == mark &&
       other.start == start &&
       other.end == end;
 
   @override
-  int get hashCode => Object.hash(url, start, end);
+  int get hashCode => Object.hash(url, mark, start, end);
 }
 
 sealed class LogoParse {
@@ -72,8 +81,22 @@ LogoParse parseLogo(String raw) {
     return const LogoInvalid('logo is not JSON');
   }
   if (decoded is! Map) return const LogoInvalid('logo must be an object');
+  final markValue = decoded['mark'];
+  if (markValue != null && markValue != frostMark) {
+    return const LogoInvalid('logo mark is not known');
+  }
+  final mark = markValue == frostMark ? frostMark : null;
+  final dates = _window(decoded);
+  if (dates is String) return LogoInvalid(dates);
+  final (start, end) = dates as (DateTime?, DateTime?);
   final urlValue = decoded['url'];
   if (urlValue == null || (urlValue is String && urlValue.trim().isEmpty)) {
+    if (mark == frostMark) {
+      return LogoReady(
+        LogoSpec(mark: mark, start: start, end: end),
+        raw: trimmed,
+      );
+    }
     final onlyDates = decoded.keys.every(
       (key) => key == 'start' || key == 'end',
     );
@@ -97,21 +120,23 @@ LogoParse parseLogo(String raw) {
   if (uri.path.isEmpty || uri.path == '/') {
     return const LogoInvalid('logo url has no path');
   }
-  final startRaw = decoded['start'];
-  final endRaw = decoded['end'];
-  DateTime? start;
-  DateTime? end;
-  if (startRaw != null || endRaw != null) {
-    start = startRaw is String ? parseIsoDate(startRaw) : null;
-    end = endRaw is String ? parseIsoDate(endRaw) : null;
-    if (start == null || end == null || !start.isBefore(end)) {
-      return const LogoInvalid('logo start and end must be a real range');
-    }
-  }
   return LogoReady(
-    LogoSpec(url: uri, start: start, end: end),
+    LogoSpec(url: uri, mark: mark, start: start, end: end),
     raw: trimmed,
   );
+}
+
+/// A date pair, or an error string. Both dates may be absent.
+Object _window(Map decoded) {
+  final startRaw = decoded['start'];
+  final endRaw = decoded['end'];
+  if (startRaw == null && endRaw == null) return (null, null);
+  final start = startRaw is String ? parseIsoDate(startRaw) : null;
+  final end = endRaw is String ? parseIsoDate(endRaw) : null;
+  if (start == null || end == null || !start.isBefore(end)) {
+    return 'logo start and end must be a real range';
+  }
+  return (start, end);
 }
 
 /// PNG, JPEG, or WebP, at most 512 KB. The content type must match the bytes.

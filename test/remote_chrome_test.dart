@@ -148,6 +148,7 @@ void main() {
       ),
     );
     expect(quiet.logo, isNull);
+    expect(quiet.frost, isFalse);
 
     final cleared = await inSeason.resolve(
       parseRemoteContent(
@@ -168,7 +169,8 @@ void main() {
       festiveJson: seasonalFestiveJson,
     );
     expect(config.theme, isA<ThemeReady>());
-    expect(config.logo, isA<LogoAbsent>());
+    expect(config.logo, isA<LogoReady>());
+    expect((config.logo as LogoReady).spec.mark, frostMark);
     expect(config.festive, isA<FestiveReady>());
     expect(
       (config.festive as FestiveReady).spec.kindFor(

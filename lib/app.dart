@@ -121,6 +121,7 @@ class SnippetApp extends StatelessWidget {
           theme: chrome.theme,
           builder: (context, child) => AppLogoScope(
             bytes: chrome.logo,
+            frost: chrome.frost,
             child: child ?? const SizedBox.shrink(),
           ),
           home: RequiredUpdateGate(

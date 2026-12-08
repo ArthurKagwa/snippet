@@ -11,10 +11,13 @@ import 'logo_client.dart';
 /// The chrome to paint: null colours mean the built-in theme, null bytes
 /// mean the drawn wordmark.
 class ChromeSnapshot {
-  const ChromeSnapshot({this.colors, this.logo});
+  const ChromeSnapshot({this.colors, this.logo, this.frost = false});
 
   final ThemeColors? colors;
   final Uint8List? logo;
+
+  /// Draw the bundled frosted wordmark. A hosted [logo] still wins.
+  final bool frost;
 }
 
 /// Resolves theme and logo, remembering the last good value of each.
@@ -40,6 +43,7 @@ class RemoteAssets {
     return ChromeSnapshot(
       colors: await _theme(config.theme),
       logo: await _logo(config.logo),
+      frost: _frost(config.logo),
     );
   }
 
@@ -69,7 +73,9 @@ class RemoteAssets {
         return _cachedLogo(requireUrl: null);
       case LogoReady(:final spec):
         if (!spec.activeOn(_now())) return null;
-        final downloaded = await _logos.fetch(spec.url);
+        final url = spec.url;
+        if (url == null) return null;
+        final downloaded = await _logos.fetch(url);
         if (downloaded != null &&
             validateLogoBytes(
                   contentType: downloaded.contentType,
@@ -78,7 +84,7 @@ class RemoteAssets {
                 null &&
             await _decodes(downloaded.bytes)) {
           await _store.write(_logoDoc, {
-            'url': spec.url.toString(),
+            'url': url.toString(),
             'start': spec.start == null ? null : formatIsoDate(spec.start!),
             'end': spec.end == null ? null : formatIsoDate(spec.end!),
             'contentType': downloaded.contentType,
@@ -86,8 +92,16 @@ class RemoteAssets {
           });
           return downloaded.bytes;
         }
-        return _cachedLogo(requireUrl: spec.url.toString());
+        return _cachedLogo(requireUrl: url.toString());
     }
+  }
+
+  /// True when the bundled frost drawing should replace the plain wordmark.
+  bool _frost(LogoParse parse) {
+    if (parse is! LogoReady) return false;
+    final spec = parse.spec;
+    if (spec.mark != frostMark || spec.url != null) return false;
+    return spec.activeOn(_now());
   }
 
   Future<Uint8List?> _cachedLogo({required String? requireUrl}) async {

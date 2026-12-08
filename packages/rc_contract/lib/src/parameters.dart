@@ -42,7 +42,7 @@ const parameterValueTypes = {
 
 const parameterDescriptions = {
   'app_theme': 'JSON colours: primary, accent, background, surface, optional secondary and on* text (#RRGGBB). seasonal adds start and end (end exclusive). Empty, malformed, or weak contrast uses the built-in theme.',
-  'app_logo': 'JSON home wordmark: url, optional start and end (end exclusive). HTTPS only on firebasestorage.googleapis.com, storage.googleapis.com, or *.firebasestorage.app. Empty or invalid uses the bundled mark.',
+  'app_logo': 'JSON home wordmark. url must be https on Firebase Storage, or set mark to frost. Optional start and end (end exclusive). Empty or invalid uses the plain mark.',
   'festive': 'JSON ornaments: enabled, optional start and end (end exclusive), and styles mapping a style id to star, holly, or snowflake. Empty or off draws none. Tight verses drop the ornament.',
 };
 
